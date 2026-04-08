@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Perfect in Math – تسجيل طالب جديد</title>
+
+
+
+  <meta name="description" content="منصة Perfect in Math – سجّل الآن وابدأ رحلتك في تعلم الرياضيات"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .photo-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:24px}
+    .photo-label{margin-top:6px;font-size:.76rem;color:var(--text-muted)}
+    .photo-label span{color:var(--accent)}
+    .ph-icon{font-size:1.8rem}.ph-hint{font-size:.6rem;color:var(--text-muted);margin-top:3px;text-align:center}
+    #photoInput{display:none}
+    .pending-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 18px;
+      background:rgba(255,215,0,.12);border:1px solid rgba(255,215,0,.3);
+      border-radius:50px;color:var(--gold);font-size:.82rem;font-weight:600;margin-top:4px}
+    .btn-go{padding:11px 32px;background:linear-gradient(135deg,var(--primary),var(--primary-light));
+      border:none;border-radius:50px;color:#fff;font-family:inherit;font-size:.95rem;font-weight:700;
+      cursor:pointer;margin-top:6px;transition:transform .2s,box-shadow .3s;box-shadow:0 6px 20px rgba(108,99,255,.35)}
+    .btn-go:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(108,99,255,.5)}
+  </style>
+</head>
+<body class="bg-pulse">
+<div class="floaters" aria-hidden="true"></div>
+
+<div class="overlay" id="successOverlay">
+  <div style="font-size: 5rem;">⏳</div>
+  <h2 style="font-size: 1.7rem; font-weight: 900; color: var(--gold);">تم التسجيل بنجاح!</h2>
+  <div class="pending-badge">🔔 حسابك قيد المراجعة</div>
+  <p id="successMsg" style="color: var(--text-muted); max-width: 360px; line-height: 1.7; font-size: 0.93rem;">سيتم مراجعة حسابك من قِبَل الأدمن وستتمكن من الدخول بعد الموافقة.</p>
+  <button class="btn-go" id="btnGo">الذهاب إلى تسجيل الدخول 🔑</button>
+</div>
+
+<div class="card" style="margin: 0 auto;">
+  <div class="brand">
+    <div class="brand-icon">🧮</div>
+    <h1>Perfect in Math</h1>
+    <p>أنشئ حسابك وانضم إلى آلاف الطلاب المتفوقين</p>
+  </div>
+
+
+
+  <form id="registerForm" novalidate autocomplete="off">
+    <div class="form-grid">
+
+      <div class="form-group full">
+        <label>الاسم الثلاثي <span class="req">*</span></label>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+          <div>
+            <div class="input-wrap"><input type="text" id="firstName" placeholder="الاسم الأول" maxlength="40"/><span class="input-icon">👤</span></div>
+            <div class="field-error" id="firstNameErr"></div>
+          </div>
+          <div>
+            <div class="input-wrap"><input type="text" id="midName" placeholder="اسم الأب" maxlength="40"/><span class="input-icon">👤</span></div>
+            <div class="field-error" id="midNameErr"></div>
+          </div>
+          <div>
+            <div class="input-wrap"><input type="text" id="lastName" placeholder="اسم العائلة" maxlength="40"/><span class="input-icon">👤</span></div>
+            <div class="field-error" id="lastNameErr"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label for="email">البريد الإلكتروني <span class="req">*</span></label>
+        <div class="input-wrap"><input type="email" id="email" placeholder="example@email.com" dir="ltr"/><span class="input-icon">📧</span></div>
+        <div class="field-error" id="emailErr"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">كلمة المرور <span class="req">*</span></label>
+        <div class="input-wrap">
+          <input type="password" id="password" placeholder="أدخل كلمة مرور قوية" dir="ltr"/>
+          <span class="input-icon">🔒</span>
+          <button type="button" class="toggle-pw" id="togglePw">👁️</button>
+        </div>
+        <div class="field-error" id="passwordErr"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">تأكيد كلمة المرور <span class="req">*</span></label>
+        <div class="input-wrap">
+          <input type="password" id="confirmPassword" placeholder="أعد إدخال كلمة المرور" dir="ltr"/>
+          <span class="input-icon">🔐</span>
+          <button type="button" class="toggle-pw" id="toggleCpw">👁️</button>
+        </div>
+        <div class="field-error" id="confirmPasswordErr"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="phone">رقم تليفون الطالب <span class="req">*</span></label>
+        <div class="input-wrap"><input type="tel" id="phone" placeholder="01XXXXXXXXX" maxlength="11" dir="ltr"/><span class="input-icon">📱</span></div>
+        <div class="field-error" id="phoneErr"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="guardianPhone">رقم تليفون ولي الأمر <span class="req">*</span></label>
+        <div class="input-wrap"><input type="tel" id="guardianPhone" placeholder="01XXXXXXXXX" maxlength="11" dir="ltr"/><span class="input-icon">👨‍👩‍👦</span></div>
+        <div class="field-error" id="guardianPhoneErr"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="stage">المرحلة الدراسية <span class="req">*</span></label>
+        <div class="input-wrap">
+          <select id="stage">
+            <option value="" disabled selected>اختر المرحلة</option>
+            <option value="primary">الابتدائية</option>
+            <option value="preparatory">الإعدادية</option>
+            <option value="secondary">الثانوية</option>
+          </select>
+          <span class="input-icon" style="right: auto; left: 14px;">▼</span>
+        </div>
+        <div class="field-error" id="stageErr"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="grade">الصف الدراسي <span class="req">*</span></label>
+        <div class="input-wrap">
+          <select id="grade" disabled>
+            <option value="" disabled selected>اختر الصف</option>
+          </select>
+          <span class="input-icon" style="right: auto; left: 14px;">▼</span>
+        </div>
+        <div class="field-error" id="gradeErr"></div>
+      </div>
+
+    </div>
+
+    <div class="terms-row" style="display: flex; align-items: flex-start; gap: 10px; margin-top: 14px;">
+      <input type="checkbox" id="terms" style="width:17px; height:17px; accent-color:var(--primary); cursor:pointer; flex-shrink:0; margin-top:2px"/>
+      <label for="terms" style="font-size:.78rem; color:var(--text-muted); cursor:pointer; line-height:1.5">أوافق على <a href="#" style="color:var(--primary-light); text-decoration:none">شروط الاستخدام</a> و<a href="#" style="color:var(--primary-light); text-decoration:none">سياسة الخصوصية</a></label>
+    </div>
+    <div class="field-error" id="termsErr" style="margin-top:4px"></div>
+
+    <button type="submit" class="btn-submit" id="btnSubmit">
+      <span id="btnText">إنشاء الحساب</span>
+      <span id="btnIcon">✨</span>
+      <div class="spinner" id="spinner"></div>
+    </button>
+  </form>
+
+  <div class="footer-link">هل لديك حساب؟ <a href="index.html">تسجيل الدخول</a></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module">
+import PimDB from './db.js';
+window.supabase = supabase;
+
+/* ── 0. Helpers ── */
+const setErr = (id, msg) => { const el = document.getElementById(id); if(el) el.innerHTML = msg ? '⚠️ ' + msg : ''; };
+const markInput = (id, ok) => { const i = document.getElementById(id); if(i) i.classList.toggle('error-input', !ok); };
+const isName = (s) => /^[\u0600-\u06FFa-zA-Z\s]+$/.test(s.trim()) && s.trim().length >= 2;
+const validPhone = (p) => /^(010|011|012|015)\d{8}$/.test(p);
+const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
+
+/* ── 1. Stage & Grade Dynamic ── */
+const stageMap = {
+  primary:      ["الصف الأول الابتدائي","الصف الثاني الابتدائي","الصف الثالث الابتدائي","الصف الرابع الابتدائي","الصف الخامس الابتدائي","الصف السادس الابتدائي"],
+  preparatory:  ["الصف الأول الإعدادي","الصف الثاني الإعدادي","الصف الثالث الإعدادي"],
+  secondary:    ["الصف الأول الثانوي","الصف الثاني الثانوي","الصف الثالث الثانوي"],
+};
+const stageSel = document.getElementById('stage');
+const gradeSel = document.getElementById('grade');
+if (stageSel) {
+  stageSel.addEventListener('change', function() {
+    gradeSel.disabled = false;
+    gradeSel.innerHTML = '<option value="" disabled selected>اختر الصف</option>';
+    (stageMap[this.value]||[]).forEach(g => {
+      const opt=document.createElement('option'); opt.value=g; opt.textContent=g;
+      gradeSel.appendChild(opt);
+    });
+  });
+}
+
+/* ── 2. Initialize ── */
+console.log("Register page script initialized");
+
+
+/* ── 3. Floaters ── */
+const syms=['∑','∞','π','√','∫','Δ','θ','λ','∂','≠','≈','÷','×','²','³','±','∇'];
+const flWrap=document.querySelector('.floaters');
+if(flWrap) {
+  for(let i=0; i<16; i++){
+    const e=document.createElement('span'); e.className='floater';
+    e.textContent=syms[Math.floor(Math.random()*syms.length)];
+    e.style.left=Math.random()*100+'vw'; e.style.fontSize=(1+Math.random()*2)+'rem';
+    e.style.animationDuration=(12+Math.random()*20)+'s'; e.style.animationDelay=(Math.random()*15)+'s';
+    flWrap.appendChild(e);
+  }
+}
+
+/* ── 4. Photo ── (removed) ── */
+
+/* ── 5. Toggle PW ── */
+function setupToggle(btnId, inputId){
+  const b=document.getElementById(btnId), i=document.getElementById(inputId);
+  if(b && i) b.addEventListener('click', () => { const s=i.type==='password'; i.type=s?'text':'password'; b.textContent=s?'🙈':'👁️'; });
+}
+setupToggle('togglePw','password'); setupToggle('toggleCpw','confirmPassword');
+
+
+/* ── 6. Submit ── */
+const regForm = document.getElementById('registerForm');
+if (regForm) {
+  regForm.addEventListener('submit', async function(e){
+    e.preventDefault();
+    let valid=true;
+
+  ['firstName','midName','lastName'].forEach(id=>{
+    const v=document.getElementById(id).value.trim();
+    if(!isName(v)){setErr(id+'Err','هذا الحقل مطلوب');markInput(id,false);valid=false;}
+    else{setErr(id+'Err','');markInput(id,true);}
+  });
+  const email=document.getElementById('email').value;
+  if(!validEmail(email)){setErr('emailErr','بريد إلكتروني غير صحيح');markInput('email',false);valid=false;}
+  else{setErr('emailErr','');markInput('email',true);}
+  const pw=document.getElementById('password').value;
+  if(pw.length<6){setErr('passwordErr','6 أحرف على الأقل');markInput('password',false);valid=false;}
+  else{setErr('passwordErr','');markInput('password',true);}
+  const cpw=document.getElementById('confirmPassword').value;
+  if(pw!==cpw){setErr('confirmPasswordErr','كلمتا المرور غير متطابقتيَن');markInput('confirmPassword',false);valid=false;}
+  else if(cpw){setErr('confirmPasswordErr','');markInput('confirmPassword',true);}
+  const phone=document.getElementById('phone').value;
+  if(!validPhone(phone)){setErr('phoneErr','رقم الطالب غير صحيح');markInput('phone',false);valid=false;}
+  else{setErr('phoneErr','');markInput('phone',true);}
+  const gPhone=document.getElementById('guardianPhone').value;
+  if(!validPhone(gPhone)){setErr('guardianPhoneErr','رقم ولي الأمر غير صحيح');markInput('guardianPhone',false);valid=false;}
+  else{setErr('guardianPhoneErr','');markInput('guardianPhone',true);}
+  const stage=document.getElementById('stage').value, grade=document.getElementById('grade').value;
+  if(!stage){setErr('stageErr','يرجى اختيار المرحلة');valid=false;} else setErr('stageErr','');
+  if(!grade){setErr('gradeErr','يرجى اختيار الصف');valid=false;} else setErr('gradeErr','');
+  if(!document.getElementById('terms').checked){setErr('termsErr','يجب الموافقة على الشروط');valid=false;} else setErr('termsErr','');
+
+  if(!valid) return;
+  const btn = document.getElementById('btnSubmit');
+  const btnText = document.getElementById('btnText');
+  const btnIcon = document.getElementById('btnIcon');
+  const spinner = document.getElementById('spinner');
+  btnText.textContent = 'جاري إنشاء الحساب...';
+  btnIcon.style.display = 'none';
+  spinner.style.display = 'block';
+  btn.disabled = true;
+
+  try {
+    const result = await PimDB.Students.register({
+      firstName : document.getElementById('firstName').value,
+      midName   : document.getElementById('midName').value,
+      lastName  : document.getElementById('lastName').value,
+      email, password: pw, phone,
+      guardianPhone: gPhone,
+      photo: null,
+      stage, grade,
+    });
+
+
+    btn.disabled=false; btnText.textContent='إنشاء الحساب'; btnIcon.style.display=''; spinner.style.display='none';
+    
+    if(!result.success){ 
+      setErr('emailErr', result.message); markInput('email', false); return; 
+    }
+    
+    document.getElementById('successMsg').textContent= 'شكراً '+result.student.firstName+'! تم إرسال طلبك بنجاح.';
+    document.getElementById('successOverlay').classList.add('show');
+
+  } catch(err) {
+    btn.disabled=false; btnText.textContent='إنشاء الحساب'; btnIcon.style.display=''; spinner.style.display='none';
+    const msg = (err.code || err.name) + ": " + err.message;
+    console.error("Firebase Error:", err);
+    setErr('emailErr', 'خطأ تقني: ' + msg);
+  }
+  });
+}
+
+
+
+document.getElementById('btnGo').addEventListener('click',()=>window.location.href='index.html');
+
+</script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Perfect in Math – تسجيل الدخول</title>
+  <meta name="description" content="تسجيل الدخول إلى منصة Perfect in Math"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+  <!-- ① Shared Styles -->
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    /* Specific to Login page if any */
+    .divider{display:flex;align-items:center;gap:12px;margin:20px 0}
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+    .divider span{font-size:.72rem;color:var(--text-muted);white-space:nowrap}
+  </style>
+</head>
+<body class="bg-pulse">
+<div class="floaters" aria-hidden="true"></div>
+
+<div class="card" style="margin: 0 auto; max-width: 420px;">
+  <div class="brand">
+    <div class="brand-icon">🧮</div>
+    <h1>Perfect in Math</h1>
+    <p>مرحباً بعودتك!<br/>أدخل بياناتك لتسجيل الدخول</p>
+  </div>
+
+  <div class="alert" id="alertBox" role="alert" aria-live="polite">
+    <span class="alert-icon" id="alertIcon"></span>
+    <span id="alertMsg"></span>
+  </div>
+
+  <form id="loginForm" novalidate autocomplete="off">
+    <div class="form-group">
+      <label for="loginEmail">📧 البريد الإلكتروني</label>
+      <div class="input-wrap">
+        <input type="email" id="loginEmail" placeholder="example@email.com" dir="ltr" autocomplete="email"/>
+        <span class="input-icon">✉️</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="loginPassword">🔒 كلمة المرور</label>
+      <div class="input-wrap">
+        <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور" dir="ltr" autocomplete="current-password"/>
+        <span class="input-icon">🔑</span>
+        <button type="button" class="toggle-pw" id="togglePw" aria-label="إظهار / إخفاء">👁️</button>
+      </div>
+    </div>
+    <button type="submit" class="btn-submit" id="btnLogin">
+      <span class="btn-label" id="btnLabel">تسجيل الدخول</span>
+      <span class="btn-ico"   id="btnIco">🚀</span>
+      <div class="spinner"    id="spinner"></div>
+    </button>
+  </form>
+
+  <div class="divider"><span>أو</span></div>
+  <div class="footer-link">ليس لديك حساب؟ <a href="register.html">سجّل الآن مجاناً ✨</a></div>
+</div>
+
+<!-- ① DB layer -->
+<script src="db.js"></script>
+
+<script>
+/* ── Floaters ── */
+const syms=['∑','∞','π','√','∫','Δ','θ','λ','∂','≠','≈','÷','×','²','³','±','∇','ℝ'];
+const flWrap=document.querySelector('.floaters');
+for(let i=0;i<16;i++){
+  const el=document.createElement('span');el.className='floater';
+  el.textContent=syms[Math.floor(Math.random()*syms.length)];
+  el.style.left=Math.random()*100+'vw';el.style.fontSize=(1+Math.random()*2.2)+'rem';
+  el.style.animationDuration=(13+Math.random()*22)+'s';el.style.animationDelay=(Math.random()*18)+'s';
+  flWrap.appendChild(el);
+}
+
+/* ── Toggle PW ── */
+const pwInput=document.getElementById('loginPassword');
+document.getElementById('togglePw').addEventListener('click',()=>{
+  const s=pwInput.type==='password';pwInput.type=s?'text':'password';
+  document.getElementById('togglePw').textContent=s?'🙈':'👁️';
+});
+
+/* ── Alert helpers ── */
+function showAlert(type,msg){
+  const icons={error:'❌',warning:'⏳',success:'✅'};
+  const box=document.getElementById('alertBox');
+  box.className='alert '+type+' show';
+  document.getElementById('alertIcon').textContent=icons[type]||'⚠️';
+  document.getElementById('alertMsg').textContent=msg;
+}
+function hideAlert(){document.getElementById('alertBox').className='alert';}
+
+/* ── Loading helpers ── */
+function setLoading(on){
+  document.getElementById('btnLabel').textContent=on?'جاري التحقق...':'تسجيل الدخول';
+  document.getElementById('btnIco').style.display=on?'none':'';
+  document.getElementById('spinner').style.display=on?'block':'none';
+  document.getElementById('btnLogin').classList.toggle('loading',on);
+}
+
+/* ── Submit ── */
+document.getElementById('loginForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  hideAlert();
+
+  const email=document.getElementById('loginEmail').value.trim();
+  const pw   =document.getElementById('loginPassword').value;
+
+  let hasErr=false;
+  if(!email){document.getElementById('loginEmail').classList.add('error-input');hasErr=true;}
+  else document.getElementById('loginEmail').classList.remove('error-input');
+  if(!pw){document.getElementById('loginPassword').classList.add('error-input');hasErr=true;}
+  else document.getElementById('loginPassword').classList.remove('error-input');
+  if(hasErr){showAlert('error','الرجاء إدخال البريد الإلكتروني وكلمة المرور');return;}
+
+  setLoading(true);
+
+  setTimeout(()=>{
+    setLoading(false);
+    const result = PimDB.Auth.login(email, pw);
+
+    if(result.success){
+      if(result.role==='admin'){
+        window.location.href='admin.html';
+      } else {
+        showAlert('success','مرحباً '+result.student.firstName+'! جاري توجيهك...');
+        setTimeout(()=>window.location.href='dashboard.html',1300);
+      }
+      return;
+    }
+
+    /* Failed */
+    if(result.role==='pending'){
+      showAlert('warning', result.message);
+    } else if(result.role==='rejected'){
+      showAlert('error', result.message);
+    } else {
+      showAlert('error', result.message);
+      document.getElementById('loginEmail').classList.add('error-input');
+      document.getElementById('loginPassword').classList.add('error-input');
+    }
+  },1400);
+});
+
+/* ── Clear errors on input ── */
+['loginEmail','loginPassword'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',function(){
+    this.classList.remove('error-input');hideAlert();
+  });
+});
+</script>
+</body>
+</html>
